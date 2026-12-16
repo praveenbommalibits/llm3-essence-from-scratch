@@ -1,0 +1,83 @@
+{
+  "reviewed": "2026-12-16",
+  "notice": "LangGraph 0.4 and LangChain 0.3 reach their published maintenance limit in December 2026. Move classic Foundry agents before 31 March 2027.",
+  "records": [
+    {
+      "category": "Frameworks",
+      "technology": "React",
+      "primary": "19.x",
+      "primaryEnd": "Unpublished",
+      "extended": "—",
+      "extendedEnd": "—",
+      "excluded": "18.x and earlier",
+      "recommendation": "19.x",
+      "source": "https://react.dev/community/versioning-policy"
+    },
+    {
+      "category": "Frameworks",
+      "technology": "LangGraph · Python",
+      "primary": "1.x LTS",
+      "primaryEnd": "LangGraph 2.0 release",
+      "extended": "0.4.x",
+      "extendedEnd": "Dec 2026",
+      "excluded": "All 0.x",
+      "recommendation": "1.x LTS",
+      "source": "https://docs.langchain.com/oss/python/release-policy"
+    },
+    {
+      "category": "Frameworks",
+      "technology": "LangChain · Python",
+      "primary": "1.x LTS",
+      "primaryEnd": "LangChain 2.0 release",
+      "extended": "0.3.x",
+      "extendedEnd": "Dec 2026",
+      "excluded": "All 0.x",
+      "recommendation": "1.x LTS",
+      "source": "https://docs.langchain.com/oss/python/release-policy"
+    },
+    {
+      "category": "Frameworks",
+      "technology": "Microsoft Agent Framework (MAF)",
+      "primary": "Python core 1.x GA",
+      "primaryEnd": "Unpublished",
+      "extended": "—",
+      "extendedEnd": "—",
+      "excluded": "Pre-GA releases",
+      "recommendation": "1.x GA",
+      "source": "https://learn.microsoft.com/en-us/agent-framework/support/upgrade/python-2026-significant-changes"
+    },
+    {
+      "category": "Services",
+      "technology": "Microsoft Foundry Agent Service",
+      "primary": "New agents GA",
+      "primaryEnd": "Unpublished",
+      "extended": "Classic agents",
+      "extendedEnd": "31 Mar 2027",
+      "excluded": "Classic and unapproved previews",
+      "recommendation": "New agents GA",
+      "source": "https://learn.microsoft.com/en-us/azure/foundry-classic/agents/whats-new"
+    },
+    {
+      "category": "Runtimes",
+      "technology": "Python",
+      "primary": "3.15 / 3.14",
+      "primaryEnd": "3.15 · Oct 2028\n3.14 · Oct 2027",
+      "extended": "3.13 / 3.12 / 3.11",
+      "extendedEnd": "3.13 · Oct 2029\n3.12 · Oct 2028\n3.11 · Oct 2027",
+      "excluded": "3.10 and earlier",
+      "recommendation": "3.14.x\nSecurity to Oct 2030",
+      "source": "https://devguide.python.org/versions/"
+    },
+    {
+      "category": "Runtimes",
+      "technology": "Node.js",
+      "primary": "26.x LTS",
+      "primaryEnd": "20 Oct 2027",
+      "extended": "24.x / 22.x",
+      "extendedEnd": "24 · 30 Apr 2028\n22 · 30 Apr 2027",
+      "excluded": "25.x, 23.x and ≤21.x",
+      "recommendation": "24.x LTS\nQualify 26.x for longer deployments",
+      "source": "https://github.com/nodejs/Release/blob/main/schedule.json"
+    }
+  ]
+}

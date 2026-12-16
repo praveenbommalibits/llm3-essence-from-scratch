@@ -27,12 +27,54 @@ tbody th{grid-column:1/-1;background:#e9eff4}td,tbody th{padding:12px 15px}td:be
 input,header span{margin-left:0}header div{gap:6px}header span{width:100%}}
 @page{size:landscape;margin:10mm}
 @media print{nav,button{display:none}main,header div{padding:0}body,header,header span{background:white;color:black}table,footer,body{font-size:10px}td,th{padding:6px}h1{margin-top:10px;font-size:24px}tr{break-inside:avoid}aside,footer,p{margin:8px 0}}
+
+dialog{border:0;border-radius:14px;color:inherit;padding:24px;width:min(680px,95vw);max-height:90vh}
+dialog::backdrop{background:#102d4299}h2{margin:0 0 14px}
+#fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px}
+label{font-size:13px;font-weight:600}
+textarea,select,dialog input{display:block;width:100%;font:14px system-ui;color:inherit;padding:8px;border:1px solid #bccbd5;border-radius:6px;margin:4px 0}
+textarea{resize:vertical;min-height:72px}label:last-child{grid-column:1/-1}
+#actions{padding:14px;background:white;border-radius:10px;margin-bottom:14px}
+#actions p{margin:0 0 10px}button{margin:2px 0}button:disabled{opacity:.55;cursor:default}
+.controls{padding:0;margin:18px 0}#remove{color:#a52929}
+.primary,#share{background:#08665e;color:white}#summary{white-space:pre-wrap;overflow-wrap:anywhere}
+td,th{overflow-wrap:anywhere;white-space:pre-line}tbody button{display:block;font-size:13px;padding:4px 10px;margin-top:8px}
+@media print{.controls,#actions,dialog{display:none!important}}
 </style>
-<header><div>Enterprise architecture <span>Review date · 16 December 2026</span></div></header>
+<header><div>Enterprise architecture <span><span id="reviewed"></span></span></div></header>
 <main>
 <h1>Technology lifecycle</h1>
 <p>Frameworks, managed services and runtimes · Proposed standards for new projects</p>
-<aside><strong>Migration priorities</strong> &nbsp; LangGraph 0.4 and LangChain 0.3 reach their published maintenance limit in December 2026. Move classic Foundry agents before 31 March 2027.</aside>
+<aside hidden></aside>
+<div class="line controls">
+<strong id="status" role="status">Loading published inventory…</strong>
+<button id="manage" disabled>Manage inventory</button>
+</div>
+<div id="actions" hidden>
+<p>Drafts stay in this tab until you leave. Share only public information. GitHub controls publishing.</p>
+<button id="add">Add technology</button>
+<button id="meta">Review date and notice</button>
+<button id="share">Review changes</button>
+<button id="discard">Discard draft</button>
+</div>
+<dialog id="editor">
+<form id="form">
+<h2 id="title"></h2>
+<div id="fields"></div>
+<div class="line"><button type="button" id="remove">Remove</button><button type="button" id="cancel">Cancel</button><button class="primary">Apply to draft</button></div>
+</form>
+</dialog>
+<dialog id="publish">
+<h2>Publish through GitHub</h2>
+<div id="summary"></div>
+<p>This replaces the full public inventory, including rows hidden by filters. Only repository contributors can publish directly.</p>
+<ol>
+<li><button id="copy">Check for updates and copy JSON</button><p id="result" role="status"></p></li>
+<li><a id="github" target="_blank" rel="noopener">Open inventory in GitHub ↗</a>. Sign in, select all text inside the file editor and paste. Review the diff for other edits before committing or proposing a pull request.</li>
+<li>After the change reaches main and Pages redeploys, reload this page to verify the new values.</li>
+</ol>
+<button id="download">Download draft JSON</button> <button id="close">Back to inventory</button>
+</dialog>
 <nav aria-label="Inventory controls">
 <button aria-pressed="true">All</button><button aria-pressed="false">Frameworks</button><button aria-pressed="false">Services</button><button aria-pressed="false">Runtimes</button>
 <input type="search" aria-label="Search technologies and versions" placeholder="Search inventory">
@@ -43,44 +85,59 @@ input,header span{margin-left:0}header div{gap:6px}header span{width:100%}}
 <div class="line"><span id="count" role="status"></span> <span>Official sources linked under each technology</span></div>
 </section>
 <footer><strong>How to read the inventory</strong>
-<p>Primary covers active support or the current stable release. Extended includes security maintenance. Classic Foundry is deprecated. Its date is a retirement deadline. A dash means no formal window was identified.</p>
-<p>Exclusions and recommendations are proposed architecture decisions. Apply LTS−1 only where the support window covers the deployment. Qualify security patches within each generation. React 18 is reserved for existing workloads.</p>
-<p>Each Python agent framework enters maintenance for at least 12 months after its own 2.0 release. Python runtime dates follow the <a href="https://peps.python.org/pep-0745/">3.14</a> and <a href="https://peps.python.org/pep-0790/">3.15</a> schedules. Recheck quarterly and upon major releases, retirements or security notices.</p>
-</footer></main>
+<p>Primary covers active support or the current stable release. Extended includes security maintenance. A dash means no formal window was identified. A retirement date indicates when a service is scheduled to end.</p>
+<p>Exclusions and recommendations are architecture proposals. Apply LTS−1 only where the support window covers the deployment. Verify vendor dates quarterly and on major releases or advisories.</p></footer></main>
 <script>
 const labels=['Technology','Primary version','Primary support ends','Extended version','Extended support ends','Out of scope for new projects','Architect recommendation'];
-const policy='https://docs.langchain.com/oss/python/release-policy';
-// Category, seven displayed values, official source
-const inventory=[
-['Frameworks','React','19.x','Unpublished','—','—','18.x and earlier','19.x','https://react.dev/community/versioning-policy'],
-['Frameworks','LangGraph · Python','1.x LTS','LangGraph 2.0 release','0.4.x','Dec 2026','All 0.x','1.x LTS',policy],
-['Frameworks','LangChain · Python','1.x LTS','LangChain 2.0 release','0.3.x','Dec 2026','All 0.x','1.x LTS',policy],
-['Frameworks','Microsoft Agent Framework (MAF)','Python core 1.x GA','Unpublished','—','—','Pre-GA releases','1.x GA','https://learn.microsoft.com/en-us/agent-framework/support/upgrade/python-2026-significant-changes'],
-['Services','Microsoft Foundry Agent Service','New agents GA','Unpublished','Classic agents','31 Mar 2027','Classic and unapproved previews','New agents GA','https://learn.microsoft.com/en-us/azure/foundry-classic/agents/whats-new'],
-['Runtimes','Python','3.15 / 3.14','3.15 · Oct 2028|3.14 · Oct 2027','3.13 / 3.12 / 3.11','3.13 · Oct 2029|3.12 · Oct 2028|3.11 · Oct 2027','3.10 and earlier','3.14.x|Security to Oct 2030','https://devguide.python.org/versions/'],
-['Runtimes','Node.js','26.x LTS','20 Oct 2027','24.x / 22.x','24 · 30 Apr 2028|22 · 30 Apr 2027','25.x, 23.x and ≤21.x','24.x LTS|Qualify 26.x for longer deployments','https://github.com/nodejs/Release/blob/main/schedule.json']
-];
+const keys=['category','technology','primary','primaryEnd','extended','extendedEnd','excluded','recommendation','source'];
+const categories=['Frameworks','Services','Runtimes'];
+const repo='praveenbommalibits/llm3-essence-from-scratch';
+const file='docs/technology-lifecycle.json';
 const get=id=>document.getElementById(id);
-const search=document.querySelector('input'),tabs=document.querySelectorAll('[aria-pressed]');
-let category='All',visible=[];
+const search=document.querySelector('input[type=search]'),tabs=document.querySelectorAll('[aria-pressed]');
+let base,draft,visible=[],category='All',editing=false,target;
+const serialize=data=>JSON.stringify(data,null,2)+'\n';
+const changed=()=>serialize(base)!==serialize(draft);
+function validate(data){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(data.reviewed)||typeof data.notice!=='string'||!Array.isArray(data.records)||!data.records.length)throw Error('Check review date, notice and records.');
+ const names=new Set();
+ for(const row of data.records){
+  if(keys.some(k=>typeof row[k]!=='string'||!row[k].trim())||!categories.includes(row.category)||new URL(row.source).protocol!=='https:')throw Error('Fill in all fields and use an HTTPS source.');
+  const name=row.technology.trim().toLowerCase();
+  if(names.has(name))throw Error('Technology names must be unique.');
+  names.add(name);
+ }
+}
 for(const name of labels)get('head').appendChild(document.createElement('th')).textContent=name;
 function render(){
- visible=inventory.filter(r=>(category==='All'||r[0]===category)&&r.slice(1,-1).join(' ').toLowerCase().includes(search.value.trim().toLowerCase()));
+ if(!draft)return;
+ const dirty=changed();
+ get('status').textContent=dirty?'Unpublished draft · visible only in this tab':'Published snapshot';
+ get('reviewed').textContent='Review date · '+draft.reviewed;
+ const notice=document.querySelector('aside');
+ notice.textContent=draft.notice; notice.hidden=!draft.notice;
+ get('actions').hidden=!editing;
+ get('manage').textContent=editing?'Exit edit mode':'Manage inventory';
+ get('share').disabled=get('discard').disabled=!dirty;
+ visible=draft.records.filter(r=>(category==='All'||r.category===category)&&keys.slice(1,-1).map(k=>r[k]).join(' ').toLowerCase().includes(search.value.trim().toLowerCase()));
  get('rows').replaceChildren();
  for(const row of visible){
   const tr=get('rows').insertRow();
-  row.slice(1,-1).forEach((value,i)=>{
+  keys.slice(1,-1).forEach((key,i)=>{
    const cell=tr.appendChild(document.createElement(i?'td':'th'));
-   cell.dataset.label=labels[i];
-   value.split('|').forEach((part,k)=>{if(k)cell.append(document.createElement('br'));cell.append(part)});
+   cell.dataset.label=labels[i];cell.textContent=row[key];
    if(!i){
     cell.scope='row';
     const link=cell.appendChild(document.createElement('small')).appendChild(document.createElement('a'));
-    link.href=row.at(-1);link.textContent='Official source ↗';link.target='_blank';link.rel='noopener';
+    link.href=row.source;link.textContent='Official source ↗';link.target='_blank';link.rel='noopener';
+    if(editing){
+     const edit=cell.appendChild(document.createElement('button'));
+     edit.textContent='Edit';edit.onclick=()=>openEditor(row);
+    }
    }
   });
  }
- get('count').textContent=visible.length+' of '+inventory.length+' technologies';
+ get('count').textContent=visible.length+' of '+draft.records.length+' technologies';
  get('csv').disabled=!visible.length;
 }
 tabs.forEach(tab=>tab.onclick=()=>{
@@ -89,13 +146,92 @@ tabs.forEach(tab=>tab.onclick=()=>{
 });
 search.oninput=render;
 get('print').onclick=()=>window.print();
-get('csv').onclick=()=>{
- const data=[['Category',...labels,'Official reference'],...visible];
- const csv=data.map(row=>row.map(v=>'"'+v.replaceAll('|',' / ').replaceAll('"','""')+'"').join(',')).join('\r\n');
+function download(text,type,name){
  const a=document.createElement('a');
- a.href=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}));
- a.download='technology-lifecycle.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+ a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+get('csv').onclick=()=>{
+ const data=[['Category',...labels,'Official reference'],...visible.map(row=>keys.map(k=>row[k]))];
+ const csv=data.map(row=>row.map(v=>'"'+(/^\s*[=+@-]/.test(v)?"'":'')+v.replaceAll('"','""')+'"').join(',')).join('\r\n');
+ download('\uFEFF'+csv,'text/csv;charset=utf-8','technology-lifecycle.csv');
 };
-render();
-</script>
-</html>
+get('manage').onclick=()=>{editing=!editing;render()};
+get('discard').onclick=()=>{if(confirm('Discard all unpublished changes?')){draft=structuredClone(base);render()}};
+get('add').onclick=()=>openEditor(null);
+get('meta').onclick=()=>openEditor(draft);
+function openEditor(item){
+ target=item;
+ const meta=item===draft;
+ get('title').textContent=meta?'Review details':item?'Edit technology':'Add technology';
+ get('remove').hidden=meta||!item||draft.records.length===1;
+ const fields=get('fields');fields.replaceChildren();
+ const names=meta?['Review date','Notice (optional)']:['Category',...labels,'Official source URL'];
+ (meta?['reviewed','notice']:keys).forEach((key,i)=>{
+  const label=fields.appendChild(document.createElement('label'));
+  label.textContent=names[i];
+  const input=label.appendChild(document.createElement(key==='category'?'select':['reviewed','technology','source'].includes(key)?'input':'textarea'));
+  if(key==='category')categories.forEach(c=>input.add(new Option(c,c)));
+  if(key==='reviewed')input.type='date';
+  if(key==='source')input.type='url';
+  input.name=key;input.required=key!=='notice';
+  input.value=item?.[key]??(key==='category'?(category==='All'?categories[0]:category):'');
+ });
+ get('editor').showModal();
+}
+get('cancel').onclick=()=>get('editor').close();
+get('remove').onclick=()=>{
+ if(confirm('Remove '+target.technology+' from this draft?')){
+  draft.records.splice(draft.records.indexOf(target),1);get('editor').close();render();
+ }
+};
+get('form').onsubmit=e=>{
+ e.preventDefault();
+ const fields=Object.fromEntries(new FormData(e.target));
+ const next=structuredClone(draft);
+ if(target===draft)Object.assign(next,fields);
+ else if(target)next.records[draft.records.indexOf(target)]=fields;
+ else next.records.push(fields);
+ try{validate(next)}catch(error){alert(error.message);return}
+ draft=next;get('editor').close();search.value='';tabs[0].click();
+};
+get('share').onclick=()=>{
+ const diff=[];
+ for(const key of ['reviewed','notice'])if(base[key]!==draft[key])diff.push('Updated '+key);
+ for(const row of draft.records){
+  const old=base.records.find(r=>r.technology===row.technology);
+  if(!old)diff.push('Added '+row.technology);
+  else{
+   const changes=keys.filter(k=>old[k]!==row[k]);
+   if(changes.length)diff.push(row.technology+' — '+changes.join(', '));
+  }
+ }
+ for(const row of base.records)if(!draft.records.some(r=>r.technology===row.technology))diff.push('Removed '+row.technology);
+ get('summary').textContent=diff.join('\n');
+ get('result').textContent='';get('github').removeAttribute('href');get('publish').showModal();
+};
+get('copy').onclick=async()=>{
+ get('github').removeAttribute('href');get('result').textContent='Checking main…';
+ try{
+  const res=await fetch('https://api.github.com/repos/'+repo+'/contents/'+file+'?ref=main',{cache:'no-store',headers:{Accept:'application/vnd.github.raw+json'}});
+  if(!res.ok)throw Error();
+  if(serialize(await res.json())!==serialize(base)){
+   get('result').textContent='GitHub differs from this snapshot. Download your draft and reconcile changes before publishing.';return;
+  }
+ }catch{get('result').textContent='Could not check GitHub. Download your draft and retry later.';return}
+ get('github').href='https://github.com/'+repo+'/edit/main/'+file;
+ try{await navigator.clipboard.writeText(serialize(draft));get('result').textContent='Copied. Continue to GitHub below.'}
+ catch{get('result').textContent='Clipboard unavailable. Download the draft and copy its contents manually.'}
+};
+get('download').onclick=()=>download(serialize(draft),'application/json','technology-lifecycle.json');
+get('close').onclick=()=>get('publish').close();
+window.addEventListener('beforeunload',e=>{if(changed()){e.preventDefault();e.returnValue=true}});
+async function load(){
+ try{
+  const response=await fetch('./technology-lifecycle.json',{cache:'no-store'});
+  if(!response.ok)throw Error();
+  const data=await response.json();validate(data);base=data;draft=structuredClone(base);
+  get('manage').disabled=false;render();
+ }catch{get('status').textContent='Inventory unavailable. Check the published JSON and reload over HTTP or HTTPS.'}
+}
+load();
+</script></html>
