@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Technology lifecycle · Enterprise architecture</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f8;color:#142c42;font:15px/1.5 system-ui,sans-serif}
+main,header div{max-width:1500px;margin:auto;padding:0 4vw}
+header{background:#102d42;color:white}header div,nav,.line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header div{padding-block:18px;font-weight:600}header span{margin-left:auto;color:#c9dee7;font-size:13px}
+h1{font-size:clamp(30px,4vw,48px);letter-spacing:-.05em;line-height:1.1;margin:36px 0 8px}
+p{color:#516477;margin:8px 0 22px}aside{border-left:4px solid #d18825;background:#fff5e2;padding:14px 18px;color:#634617;margin:24px 0}
+nav{margin-bottom:14px;gap:6px}button,input{border:1px solid #cbd6df;border-radius:7px;background:white;color:inherit;font:inherit;padding:8px 12px;max-width:100%}
+button{cursor:pointer;font-weight:550}button:hover{border-color:#107770}button[aria-pressed=true],#csv{background:#08665e;color:white;border-color:#08665e}
+input{margin-left:auto}section{background:white;border:1px solid #dbe2e9;border-radius:12px;overflow:hidden}
+table{border-collapse:collapse;width:100%;font-size:14px;text-align:left}
+th,td{padding:17px 12px;border-bottom:1px solid #e4eaf0;vertical-align:top}
+thead{background:#e9eff4;color:#42596d;font-size:12px}tbody th{width:17%;padding-left:18px}
+td:last-child{background:#f1faf7;color:#065e54;font-weight:650}
+small{display:block;font-size:12px;color:#627185;font-weight:400;margin-top:5px}
+a{color:#006962;text-underline-offset:3px}tr:hover{background:#f7fafb}
+.line{justify-content:space-between;padding:12px 18px;color:#516477;font-size:13px}
+footer{max-width:980px;margin:26px 0 44px;font-size:14px}footer p{margin:8px 0}
+@media screen and (max-width:1050px){
+thead{display:none}table,tbody,tbody th,td{display:block;width:100%}tr{display:grid;grid-template-columns:1fr 1fr;border-bottom:4px solid #dbe2e9}
+tbody th{grid-column:1/-1;background:#e9eff4}td,tbody th{padding:12px 15px}td:before{content:attr(data-label);display:block;font-size:12px;color:#52697b;font-weight:500;margin-bottom:4px}
+input,header span{margin-left:0}header div{gap:6px}header span{width:100%}}
+@page{size:landscape;margin:10mm}
+@media print{nav,button{display:none}main,header div{padding:0}body,header,header span{background:white;color:black}table,footer,body{font-size:10px}td,th{padding:6px}h1{margin-top:10px;font-size:24px}tr{break-inside:avoid}aside,footer,p{margin:8px 0}}
+</style>
+<header><div>Enterprise architecture <span>Review date · 16 December 2026</span></div></header>
+<main>
+<h1>Technology lifecycle</h1>
+<p>Frameworks, managed services and runtimes · Proposed standards for new projects</p>
+<aside><strong>Migration priorities</strong> &nbsp; LangGraph 0.4 and LangChain 0.3 reach their published maintenance limit in December 2026. Move classic Foundry agents before 31 March 2027.</aside>
+<nav aria-label="Inventory controls">
+<button aria-pressed="true">All</button><button aria-pressed="false">Frameworks</button><button aria-pressed="false">Services</button><button aria-pressed="false">Runtimes</button>
+<input type="search" aria-label="Search technologies and versions" placeholder="Search inventory">
+<button id="csv">Export CSV ↓</button><button id="print">Print</button>
+</nav>
+<section>
+<table aria-label="Technology support windows and recommendations"><thead><tr id="head"></tr></thead><tbody id="rows"></tbody></table>
+<div class="line"><span id="count" role="status"></span> <span>Official sources linked under each technology</span></div>
+</section>
+<footer><strong>How to read the inventory</strong>
+<p>Primary covers active support or the current stable release. Extended includes security maintenance. Classic Foundry is deprecated. Its date is a retirement deadline. A dash means no formal window was identified.</p>
+<p>Exclusions and recommendations are proposed architecture decisions. Apply LTS−1 only where the support window covers the deployment. Qualify security patches within each generation. React 18 is reserved for existing workloads.</p>
+<p>Each Python agent framework enters maintenance for at least 12 months after its own 2.0 release. Python runtime dates follow the <a href="https://peps.python.org/pep-0745/">3.14</a> and <a href="https://peps.python.org/pep-0790/">3.15</a> schedules. Recheck quarterly and upon major releases, retirements or security notices.</p>
+</footer></main>
+<script>
+const labels=['Technology','Primary version','Primary support ends','Extended version','Extended support ends','Out of scope for new projects','Architect recommendation'];
+const policy='https://docs.langchain.com/oss/python/release-policy';
+// Category, seven displayed values, official source
+const inventory=[
+['Frameworks','React','19.x','Unpublished','—','—','18.x and earlier','19.x','https://react.dev/community/versioning-policy'],
+['Frameworks','LangGraph · Python','1.x LTS','LangGraph 2.0 release','0.4.x','Dec 2026','All 0.x','1.x LTS',policy],
+['Frameworks','LangChain · Python','1.x LTS','LangChain 2.0 release','0.3.x','Dec 2026','All 0.x','1.x LTS',policy],
+['Frameworks','Microsoft Agent Framework (MAF)','Python core 1.x GA','Unpublished','—','—','Pre-GA releases','1.x GA','https://learn.microsoft.com/en-us/agent-framework/support/upgrade/python-2026-significant-changes'],
+['Services','Microsoft Foundry Agent Service','New agents GA','Unpublished','Classic agents','31 Mar 2027','Classic and unapproved previews','New agents GA','https://learn.microsoft.com/en-us/azure/foundry-classic/agents/whats-new'],
+['Runtimes','Python','3.15 / 3.14','3.15 · Oct 2028|3.14 · Oct 2027','3.13 / 3.12 / 3.11','3.13 · Oct 2029|3.12 · Oct 2028|3.11 · Oct 2027','3.10 and earlier','3.14.x|Security to Oct 2030','https://devguide.python.org/versions/'],
+['Runtimes','Node.js','26.x LTS','20 Oct 2027','24.x / 22.x','24 · 30 Apr 2028|22 · 30 Apr 2027','25.x, 23.x and ≤21.x','24.x LTS|Qualify 26.x for longer deployments','https://github.com/nodejs/Release/blob/main/schedule.json']
+];
+const get=id=>document.getElementById(id);
+const search=document.querySelector('input'),tabs=document.querySelectorAll('[aria-pressed]');
+let category='All',visible=[];
+for(const name of labels)get('head').appendChild(document.createElement('th')).textContent=name;
+function render(){
+ visible=inventory.filter(r=>(category==='All'||r[0]===category)&&r.slice(1,-1).join(' ').toLowerCase().includes(search.value.trim().toLowerCase()));
+ get('rows').replaceChildren();
+ for(const row of visible){
+  const tr=get('rows').insertRow();
+  row.slice(1,-1).forEach((value,i)=>{
+   const cell=tr.appendChild(document.createElement(i?'td':'th'));
+   cell.dataset.label=labels[i];
+   value.split('|').forEach((part,k)=>{if(k)cell.append(document.createElement('br'));cell.append(part)});
+   if(!i){
+    cell.scope='row';
+    const link=cell.appendChild(document.createElement('small')).appendChild(document.createElement('a'));
+    link.href=row.at(-1);link.textContent='Official source ↗';link.target='_blank';link.rel='noopener';
+   }
+  });
+ }
+ get('count').textContent=visible.length+' of '+inventory.length+' technologies';
+ get('csv').disabled=!visible.length;
+}
+tabs.forEach(tab=>tab.onclick=()=>{
+ category=tab.textContent;
+ tabs.forEach(t=>t.setAttribute('aria-pressed',String(t===tab)));render();
+});
+search.oninput=render;
+get('print').onclick=()=>window.print();
+get('csv').onclick=()=>{
+ const data=[['Category',...labels,'Official reference'],...visible];
+ const csv=data.map(row=>row.map(v=>'"'+v.replaceAll('|',' / ').replaceAll('"','""')+'"').join(',')).join('\r\n');
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}));
+ a.download='technology-lifecycle.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+render();
+</script>
+</html>
